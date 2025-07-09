@@ -275,6 +275,17 @@ describe('Parser', () => {
         optional: true,
       });
     });
+
+    it('should parse optional member access with computed property', () => {
+      const parser = new Parser('a?.[b]');
+      expect(parser.parse()).toEqual({
+        type: 'MemberExpression',
+        object: { type: 'Identifier', name: 'a' },
+        property: { type: 'Identifier', name: 'b' },
+        computed: true,
+        optional: true,
+      });
+    });
   });
 
   describe('Complex Expressions', () => {
@@ -318,31 +329,31 @@ describe('Parser', () => {
   });
 
   describe('Error Handling', () => {
-    // 多表达式
-    it('should throw on multiple expressions', () => {
-      const parser = new Parser('a + b; c + d');
-      expect(() => parser.parse()).toThrow('Unexpected token ";" at end of expression (at position 5)');
+    it('should throw on invalid number format', () => {
+      expect(() => new Parser('33.44.55').parse()).toThrow(
+        'Invalid number format with multiple decimal points (at position 5)',
+      );
     });
 
-    it('should throw on unterminated expression', () => {
-      const parser = new Parser('a +');
-      expect(() => parser.parse()).toThrow('Unexpected end of expression');
+    it('should throw on unterminated parenthesized expression', () => {
+      expect(() => Parser.parse('(a+b')).toThrow("Expected ')' (at position 4)");
     });
 
     it('should throw on unexpected token', () => {
-      const parser = new Parser('a ** b');
-      expect(() => parser.parse()).toThrow('Unexpected character: *');
+      expect(() => Parser.parse('a b')).toThrow(
+        'Unexpected token "b" at end of expression (at position 2)',
+      );
     });
 
-    it('should throw on mismatched parentheses', () => {
-      const parser = new Parser('(a + b');
-      expect(() => parser.parse()).toThrow("Expected ')'");
+    it('should throw on incomplete expression', () => {
+      expect(() => Parser.parse('a+')).toThrow(
+        'Unexpected end of expression (at position 2)',
+      );
     });
 
-    it('should throw for misplaced spread syntax', () => {
-      const parser = new Parser('1 + ...a');
-      expect(() => parser.parse()).toThrow(
-        'Spread syntax (...) can only be used inside function call arguments.',
+    it('should throw on spread element outside call arguments', () => {
+      expect(() => Parser.parse('...a')).toThrow(
+        'Spread syntax (...) can only be used inside function call arguments. (at position 0)',
       );
     });
   });

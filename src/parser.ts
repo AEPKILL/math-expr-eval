@@ -328,6 +328,9 @@ export class Parser {
         ) {
           this.pos++;
         }
+        if (this.input[this.pos] === '.') {
+          this.throwError('Invalid number format with multiple decimal points');
+        }
       }
       // Scientific notation
       if (this.input[this.pos]?.toLowerCase() === 'e') {

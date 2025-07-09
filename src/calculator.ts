@@ -15,7 +15,7 @@ export function createCalculator<Computable>(
     const expression = strings.reduce((acc, str, i) => {
       if (i < values.length) {
         // 避免变量冲突 & 避免表达式攻击
-        const varName = `_var_${randomPrefix}_${i}`;
+        const varName = `_var_${randomPrefix}_${i}_`;
         scope[varName] = isComputable(values[i])
           ? values[i]
           : toComputable(values[i]);

@@ -1,0 +1,60 @@
+{
+  "name": "math-expr-eval",
+  "version": "1.0.0",
+  "description": "A lightweight mathematical expression evaluator that works seamlessly with any math library (such as bignumber.js, decimal.js)",
+  "type": "module",
+  "keywords": [
+    "math",
+    "expression",
+    "evaluator",
+    "calculator",
+    "bignumber",
+    "decimal",
+    "parser",
+    "eval"
+  ],
+  "author": "aepkill",
+  "license": "MIT",
+  "homepage": "https://github.com/aepkill/math-expr-eval#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aepkill/math-expr-eval.git"
+  },
+  "bugs": {
+    "url": "https://github.com/aepkill/math-expr-eval/issues"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "main": "./dist/index.cjs",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rslib build",
+    "check": "biome check --write",
+    "dev": "rslib build --watch",
+    "format": "biome format --write",
+    "test": "vitest run",
+    "bench": "vitest bench",
+    "bench:json": "vitest bench --outputJson=./benchmark-results.json",
+    "bench:demo": "tsx benchmarks/demo.ts",
+    "bench:all": "pnpm run bench && pnpm run bench:demo"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.0.0",
+    "@rslib/core": "^0.10.4",
+    "@types/node": "^22.15.33",
+    "bignumber.js": "^9.3.0",
+    "conventional-changelog-cli": "^5.0.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  },
+  "packageManager": "pnpm@10.12.3+sha512.467df2c586056165580ad6dfb54ceaad94c5a30f80893ebdec5a44c5aa73c205ae4a5bb9d5ed6bb84ea7c249ece786642bbb49d06a307df218d03da41c317417"
+}

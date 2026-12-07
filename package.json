@@ -1,6 +1,6 @@
 {
   "name": "math-expr-eval",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A lightweight mathematical expression evaluator that works seamlessly with any math library (such as bignumber.js, decimal.js)",
   "type": "module",
   "keywords": [

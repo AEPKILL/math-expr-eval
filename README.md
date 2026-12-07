@@ -134,6 +134,11 @@ const calc = createCalculator<number>({
     "-": (a) => -a,
     "~": (a) => ~a,
   },
+  // Optional default context for functions/constants (e.g. min, max)
+  context: {
+    min: Math.min,
+    max: Math.max,
+  },
 });
 
 // 2. Evaluate via template literal
@@ -141,6 +146,9 @@ const a = 10,
   b = 20.5;
 const result = calc`${a} + ${b} * 2`; // = 10 + 20.5 * 2
 console.log(result); // Output: 51
+
+const minVal = calc`min(${a}, ${b})`; // = 10
+console.log(minVal); // Output: 10
 ```
 
 ## API Reference
@@ -215,6 +223,9 @@ interface EvaluatorOptions<Computable> {
 
   // Value conversion handler
   toComputable: (value: string | number | undefined | null) => Computable;
+
+  // Default evaluation context (optional; overridden by per-call context in evaluate)
+  context?: Record<string, any>;
 
   // Binary operator implementations
   binaryOperators: {

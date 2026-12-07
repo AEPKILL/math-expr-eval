@@ -8,6 +8,12 @@ export interface EvaluatorOptions<Computable> {
    * 将任何值转换成高精度类型，请特别注意处理 null 和 undefined 的情况
    */
   toComputable: (value: string | number | undefined | null) => Computable;
+  /**
+   * 默认求值上下文，可在表达式中直接访问其中的函数、变量或对象。
+   * 调用 evaluate 时传入的 context 优先级高于此默认上下文。
+   */
+  // biome-ignore lint/suspicious/noExplicitAny: context can hold arbitrary user-defined functions, objects, or values
+  context?: Record<string, any>;
   binaryOperators: {
     '+': (a: Computable, b: Computable) => Computable;
     '-': (a: Computable, b: Computable) => Computable;
@@ -38,6 +44,7 @@ export function createEvaluator<Computable>(
     binaryOperators,
     unaryOperators,
     cacheExpression,
+    context: defaultContext,
   } = options;
 
   // biome-ignore lint/suspicious/noExplicitAny: <>
@@ -47,9 +54,19 @@ export function createEvaluator<Computable>(
         return toComputable(node.raw);
 
       case 'Identifier':
-        // biome-ignore lint/suspicious/noPrototypeBuiltins: we need to check if the property exists
-        if (Object.prototype.hasOwnProperty.call(context, node.name)) {
+        if (
+          context &&
+          // biome-ignore lint/suspicious/noPrototypeBuiltins: we need to check if the property exists
+          Object.prototype.hasOwnProperty.call(context, node.name)
+        ) {
           return context[node.name];
+        }
+        if (
+          defaultContext &&
+          // biome-ignore lint/suspicious/noPrototypeBuiltins: we need to check if the property exists
+          Object.prototype.hasOwnProperty.call(defaultContext, node.name)
+        ) {
+          return defaultContext[node.name];
         }
         throw new Error(`Identifier not found: ${node.name}`);
 

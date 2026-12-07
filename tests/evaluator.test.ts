@@ -223,4 +223,73 @@ describe('Evaluator with BigNumber.js', () => {
       expect(() => evaluate('sum(...notArray)', context)).toThrow();
     });
   });
+
+  describe('Default Context', () => {
+    it('should resolve identifiers and functions from options.context', () => {
+      const defaultContext = {
+        min: (...args: BigNumber[]) => BigNumber.minimum(...args),
+        max: (...args: BigNumber[]) => BigNumber.maximum(...args),
+        BASE: new BigNumber(10),
+      };
+      const evalWithContext = createEvaluator({
+        ...evaluatorOptions,
+        context: defaultContext,
+      });
+
+      expect(evalWithContext('min(BASE, 5, 20)').toString()).toBe('5');
+      expect(evalWithContext('max(BASE, 5, 20)').toString()).toBe('20');
+    });
+
+    it('should combine options.context with per-call context and prioritize per-call context', () => {
+      const defaultContext = {
+        min: (...args: BigNumber[]) => BigNumber.minimum(...args),
+        x: new BigNumber(10),
+        y: new BigNumber(20),
+      };
+      const evalWithContext = createEvaluator({
+        ...evaluatorOptions,
+        context: defaultContext,
+      });
+
+      // Combine default and per-call context
+      expect(
+        evalWithContext('min(x, z)', { z: new BigNumber(3) }).toString(),
+      ).toBe('3');
+      // Per-call context overrides default context
+      expect(
+        evalWithContext('x + y', { x: new BigNumber(100) }).toString(),
+      ).toBe('120');
+      // Per-call context with explicit undefined overrides default context
+      expect(evalWithContext('x', { x: undefined }).isNaN()).toBe(true);
+      // Default context should not be mutated
+      expect(evalWithContext('x').toString()).toBe('10');
+    });
+
+    it('should not expose prototype properties from options.context', () => {
+      const evalWithContext = createEvaluator({
+        ...evaluatorOptions,
+        context: { a: new BigNumber(1) },
+      });
+
+      expect(() => evalWithContext('toString')).toThrow(
+        'Identifier not found: toString',
+      );
+      expect(() => evalWithContext('constructor')).toThrow(
+        'Identifier not found: constructor',
+      );
+    });
+
+    it('should support null-prototype object as options.context', () => {
+      const nullProtoContext = Object.create(null);
+      nullProtoContext.min = (...args: BigNumber[]) =>
+        BigNumber.minimum(...args);
+
+      const evalWithContext = createEvaluator({
+        ...evaluatorOptions,
+        context: nullProtoContext,
+      });
+
+      expect(evalWithContext('min(3, 1, 2)').toString()).toBe('1');
+    });
+  });
 });
